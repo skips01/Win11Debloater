@@ -6,6 +6,9 @@ Windows debloat and optimization scripts for **gaming PCs, laptops and low-spec 
 - **75 changes**: bloatware, telemetry, ads, background apps, startup items, services, scheduled tasks, gaming and input latency, power, visual effects
 - **Safe by design**: restore point first, a backup of every value it changes, a preview mode, and nothing that touches Windows Update, Defender, drivers or the firewall
 - **One click**: double-click a `.bat` file, accept the admin prompt, done
+- **Step-by-step guide in 25 languages** (see below)
+
+**🌍 Guides:** [English](docs/guides/en.md) · [Română](docs/guides/ro.md) · [Español](docs/guides/es.md) · [Português](docs/guides/pt.md) · [Français](docs/guides/fr.md) · [Deutsch](docs/guides/de.md) · [Italiano](docs/guides/it.md) · [Nederlands](docs/guides/nl.md) · [Svenska](docs/guides/sv.md) · [Suomi](docs/guides/fi.md) · [Polski](docs/guides/pl.md) · [Čeština](docs/guides/cs.md) · [Magyar](docs/guides/hu.md) · [Русский](docs/guides/ru.md) · [Українська](docs/guides/uk.md) · [Türkçe](docs/guides/tr.md) · [العربية](docs/guides/ar.md) · [हिन्दी](docs/guides/hi.md) · [Bahasa Indonesia](docs/guides/id.md) · [Tagalog](docs/guides/tl.md) · [Tiếng Việt](docs/guides/vi.md) · [简体中文](docs/guides/zh-CN.md) · [繁體中文](docs/guides/zh-TW.md) · [日本語](docs/guides/ja.md) · [한국어](docs/guides/ko.md)
 
 > Made for Windows 11. Most changes also work on Windows 10, but it is not tested there.
 
@@ -82,10 +85,26 @@ windows-debloat-toolkit/
 │   └── WinOptimize.ps1            The actual logic (all profiles, one tweak catalog)
 └── docs/
     ├── TWEAKS.md                  Every change, per profile
-    └── GHID-RO.md                 Ghid in limba romana
+    └── guides/                    Step-by-step guide in 25 languages
 ```
 
 The `.bat` files are small launchers. All the work happens in `engine/WinOptimize.ps1`, so **keep the folders together**: a `.bat` copied on its own will not find the engine.
+
+---
+
+## Guides in your language
+
+The same step-by-step guide (before you run, how to run, how to undo, important notes) is available in 25 languages. Translations other than English were made with AI; if something reads oddly, the English text is the reference and corrections are welcome as pull requests.
+
+| | | | |
+|---|---|---|---|
+| [English](docs/guides/en.md) | [Română](docs/guides/ro.md) | [Español](docs/guides/es.md) | [Português](docs/guides/pt.md) |
+| [Français](docs/guides/fr.md) | [Deutsch](docs/guides/de.md) | [Italiano](docs/guides/it.md) | [Nederlands](docs/guides/nl.md) |
+| [Svenska](docs/guides/sv.md) | [Suomi](docs/guides/fi.md) | [Polski](docs/guides/pl.md) | [Čeština](docs/guides/cs.md) |
+| [Magyar](docs/guides/hu.md) | [Русский](docs/guides/ru.md) | [Українська](docs/guides/uk.md) | [Türkçe](docs/guides/tr.md) |
+| [العربية](docs/guides/ar.md) | [हिन्दी](docs/guides/hi.md) | [Bahasa Indonesia](docs/guides/id.md) | [Tagalog](docs/guides/tl.md) |
+| [Tiếng Việt](docs/guides/vi.md) | [简体中文](docs/guides/zh-CN.md) | [繁體中文](docs/guides/zh-TW.md) | [日本語](docs/guides/ja.md) |
+| [한국어](docs/guides/ko.md) | | | |
 
 ---
 
@@ -185,6 +204,7 @@ powershell -ExecutionPolicy Bypass -File .\engine\WinOptimize.ps1 -Preset Laptop
 - Fixed: v1 disabled OneDrive by blanking its Run entry; it now uses the same switch as Task Manager > Startup.
 - Changed: fullscreen optimizations are no longer disabled (on Windows 11 they are needed for Auto HDR and low-latency windowed games). Revert re-enables them if v1 turned them off.
 - Changed: the separate "no network tweak" variant is merged into Gaming. The Nagle tweak now only touches physical adapters, so Docker/WSL setups are safe.
+- Added: step-by-step guides in 25 languages (`docs/guides/`).
 - Added: backup file, preview mode, `-Skip`, log files, restore point verification, laptop detection, 40+ new changes (telemetry tasks, ads, Widgets, Recall, Copilot, Bing search, Edge background, Delivery Optimization, game scheduling, mouse acceleration, hibernation, power throttling...).
 
 **v1.0**: Original batch scripts.
