@@ -1,6 +1,16 @@
 # Gaming (high-end desktop)
 
-For desktop gaming PCs with an SSD and a recent GPU (for example i5-12400F + RTX 3060 Ti + 32 GB RAM). Goal: lower input/network latency and smoother frametimes.
+For desktop gaming PCs. Goal: lower input/network latency and smoother frametimes.
+
+## Is this profile for you?
+
+Use it if your PC is a **desktop** and has most of these:
+- CPU with 6+ cores (Intel Core i5 8th gen / AMD Ryzen 5 2000 or newer)
+- 16 GB of RAM or more
+- Windows on an SSD
+- Dedicated GPU (NVIDIA GTX 1060 / RTX, AMD RX 5000 or newer)
+
+On a laptop, use [Laptop](../laptop-balanced) instead. On a weaker desktop, use [Low-spec](../low-spec).
 
 ## Files
 
