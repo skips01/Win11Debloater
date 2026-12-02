@@ -37,6 +37,30 @@ You can also skip the menu and run the scripts in each folder directly.
 | **Laptop** | Any laptop, including gaming laptops. Cleans up Windows but leaves power, battery and heat settings alone. | [`laptop-balanced/`](laptop-balanced) |
 | **Low-spec** | Old or weak PCs (4 to 8 GB RAM, HDD, older CPU). Goal: free RAM, CPU and disk activity. | [`low-spec/`](low-spec) |
 
+### What counts as high-end, laptop or low-spec?
+
+**Gaming (high-end desktop)** fits if your PC is a **desktop** (not a laptop) and has most of these:
+- CPU with 6 or more cores: Intel Core i5 8th gen or newer, or AMD Ryzen 5 2000 series or newer
+- 16 GB of RAM or more
+- Windows installed on an SSD (SATA or NVMe)
+- A dedicated graphics card: NVIDIA GTX 1060 / RTX series, or AMD RX 5000 series or newer
+
+**Laptop (balanced)** fits **any laptop**, cheap or expensive, including gaming laptops:
+- It runs on a battery, so it needs Windows' power and heat management to stay as it is
+- Choose it even if your laptop has strong specs: the Gaming profile's power changes are meant for desktops
+
+**Low-spec (old or weak PC)** fits if your PC has any of these:
+- 8 GB of RAM or less
+- Windows installed on a hard drive (HDD) instead of an SSD
+- CPU with 4 cores or fewer: Intel Core i3 / Pentium / Celeron, Intel 7th gen or older, AMD Ryzen 1000 / FX / Athlon
+- Only integrated graphics (Intel HD/UHD, AMD Vega)
+- Low-spec works on old laptops too: it keeps the current power plan when a battery is detected
+
+**Not sure?**
+- Check your PC: press `Ctrl + Shift + Esc` to open Task Manager, go to **Performance**, and look at **CPU** (cores), **Memory** (GB) and **Disk** (type: SSD or HDD)
+- A desktop that fits neither list (for example 8 GB of RAM on an SSD) works fine with **Laptop**: it's the safest profile
+- Run the **Preview** first; you can always **Revert**
+
 ### What each profile does
 
 | | Gaming | Laptop | Low-spec |

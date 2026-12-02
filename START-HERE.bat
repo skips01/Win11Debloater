@@ -19,9 +19,9 @@ echo                 WINDOWS DEBLOAT TOOLKIT
 echo ============================================================
 echo.
 echo   OPTIMIZE
-echo     1. Gaming    - high-end desktop (latency, FPS, no bloat)
-echo     2. Laptop    - balanced (battery and heat friendly)
-echo     3. Low-spec  - old or weak PC (frees RAM, CPU and disk)
+echo     1. Gaming    - desktop: 6+ cores, 16 GB+ RAM, SSD, dedicated GPU
+echo     2. Laptop    - any laptop (keeps battery and heat settings)
+echo     3. Low-spec  - old or weak PC: 8 GB RAM or less, HDD, 4 cores or less
 echo.
 echo   PREVIEW (shows the list of changes, changes nothing)
 echo     4. Preview Gaming      5. Preview Laptop      6. Preview Low-spec
