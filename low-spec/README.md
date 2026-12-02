@@ -4,11 +4,14 @@ For old or weak PCs. Goal: free as much RAM, CPU time and disk activity as possi
 
 ## Is this profile for you?
 
-Use it if your PC has any of these:
-- 8 GB of RAM or less
-- Windows on a hard drive (HDD) instead of an SSD
-- CPU with 4 cores or fewer (Intel Core i3 / Pentium / Celeron, Intel 7th gen or older, AMD Ryzen 1000 / FX / Athlon)
-- Only integrated graphics (Intel HD/UHD, AMD Vega)
+Use it if your PC (desktop or laptop) has **any one** of these:
+
+| | Low-spec if... | Examples |
+|---|---|---|
+| **RAM** | 8 GB or less | 4 GB or 8 GB, especially a single stick |
+| **Storage** | Windows on a hard drive | 5400/7200 rpm HDD, eMMC |
+| **CPU** | 4 cores or fewer, or older than ~2017 | Core i3-7100, i5-4460 / 6500, Pentium G4560, Celeron N4020, FX-6300, Athlon 3000G, Ryzen 3 1200 |
+| **GPU** | Integrated graphics only | Intel HD 4600 / UHD 620, AMD Vega 3 / 8 |
 
 Works on old laptops too: the power plan is left alone when a battery is detected.
 
