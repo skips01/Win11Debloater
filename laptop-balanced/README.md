@@ -4,8 +4,16 @@ For any laptop, including gaming laptops. Cleans up Windows and background activ
 
 ## Is this profile for you?
 
-- Any laptop, whatever its specs: battery-powered machines need Windows' power and heat management left alone
-- Also the safest choice for a desktop that fits neither Gaming nor Low-spec (for example 8 GB of RAM on an SSD)
+**Any laptop**, whatever its specs:
+
+| Type | Examples |
+|---|---|
+| Thin and light / office | Core i5-1235U / Core Ultra 5 125U, Ryzen 5 5625U / 7 7730U |
+| Gaming laptop | Core i7-13650HX / Ryzen 7 7840HS with RTX 4050 / 4060 / 4070 / 5070 Laptop GPU |
+| Older laptop with SSD and 16 GB | Core i5-8250U / Ryzen 5 3500U |
+
+- Laptops need Windows' power and heat management left alone, so even a strong gaming laptop should use this profile
+- Also the safest choice for an in-between desktop, for example a 4-core i5-7500 with 16 GB, an SSD and a GTX 1050
 - Very old laptop (8 GB RAM or less, HDD)? [Low-spec](../low-spec) frees more resources and still keeps your power plan
 
 ## Files
