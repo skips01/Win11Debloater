@@ -4,11 +4,14 @@ For desktop gaming PCs. Goal: lower input/network latency and smoother frametime
 
 ## Is this profile for you?
 
-Use it if your PC is a **desktop** and has most of these:
-- CPU with 6+ cores (Intel Core i5 8th gen / AMD Ryzen 5 2000 or newer)
-- 16 GB of RAM or more
-- Windows on an SSD
-- Dedicated GPU (NVIDIA GTX 1060 / RTX, AMD RX 5000 or newer)
+A **desktop** that meets **at least the minimum** column. Anything newer or stronger fits too.
+
+| | Minimum (at least) | Typical to top-end |
+|---|---|---|
+| **CPU** | 6 cores: i5-8400 / Ryzen 5 2600 | i5-12400F, i5-13600K, Core Ultra 7 265K, Ryzen 5 7600, Ryzen 7 7800X3D / 9800X3D |
+| **RAM** | 16 GB dual-channel | 32 GB DDR4-3200 / DDR5-6000 |
+| **GPU** | GTX 1060 6 GB / GTX 1660 / RX 5600 XT | RTX 3060 Ti / 4070 / 5070 and up, RX 7800 XT / 9070 and up |
+| **Storage** | SATA SSD | NVMe SSD |
 
 On a laptop, use [Laptop](../laptop-balanced) instead. On a weaker desktop, use [Low-spec](../low-spec).
 
