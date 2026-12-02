@@ -19,7 +19,7 @@ echo                 WINDOWS DEBLOAT TOOLKIT
 echo ============================================================
 echo.
 echo   OPTIMIZE
-echo     1. Gaming    - desktop: 6+ cores, 16 GB+ RAM, SSD, dedicated GPU
+echo     1. Gaming    - desktop, at least: 6 cores (i5-8400 / R5 2600), 16 GB, SSD, GTX 1060
 echo     2. Laptop    - any laptop (keeps battery and heat settings)
 echo     3. Low-spec  - old or weak PC: 8 GB RAM or less, HDD, 4 cores or less
 echo.

@@ -33,33 +33,58 @@ You can also skip the menu and run the scripts in each folder directly.
 
 | Profile | For | Folder |
 |---|---|---|
-| **Gaming** | Desktop gaming PC with a decent CPU/GPU and an SSD (for example i5-12400F + RTX 3060 Ti + 32 GB). Goal: lower latency and smoother frametimes. | [`gaming-highend/`](gaming-highend) |
+| **Gaming** | Desktop gaming PC with at least a 6-core CPU (i5-8400 / Ryzen 5 2600), 16 GB RAM, an SSD and a GTX 1060-class GPU, up to the newest hardware. Goal: lower latency and smoother frametimes. | [`gaming-highend/`](gaming-highend) |
 | **Laptop** | Any laptop, including gaming laptops. Cleans up Windows but leaves power, battery and heat settings alone. | [`laptop-balanced/`](laptop-balanced) |
-| **Low-spec** | Old or weak PCs (4 to 8 GB RAM, HDD, older CPU). Goal: free RAM, CPU and disk activity. | [`low-spec/`](low-spec) |
+| **Low-spec** | Old or weak PCs: 8 GB RAM or less, a hard drive, a 4-core or older CPU, or integrated graphics only. Goal: free RAM, CPU and disk activity. | [`low-spec/`](low-spec) |
 
 ### What counts as high-end, laptop or low-spec?
 
-**Gaming (high-end desktop)** fits if your PC is a **desktop** (not a laptop) and has most of these:
-- CPU with 6 or more cores: Intel Core i5 8th gen or newer, or AMD Ryzen 5 2000 series or newer
-- 16 GB of RAM or more
-- Windows installed on an SSD (SATA or NVMe)
-- A dedicated graphics card: NVIDIA GTX 1060 / RTX series, or AMD RX 5000 series or newer
+#### Gaming (high-end desktop)
 
-**Laptop (balanced)** fits **any laptop**, cheap or expensive, including gaming laptops:
-- It runs on a battery, so it needs Windows' power and heat management to stay as it is
-- Choose it even if your laptop has strong specs: the Gaming profile's power changes are meant for desktops
+A **desktop** (not a laptop) that meets **at least the minimum** column. Anything newer or stronger fits too, up to the latest hardware.
 
-**Low-spec (old or weak PC)** fits if your PC has any of these:
-- 8 GB of RAM or less
-- Windows installed on a hard drive (HDD) instead of an SSD
-- CPU with 4 cores or fewer: Intel Core i3 / Pentium / Celeron, Intel 7th gen or older, AMD Ryzen 1000 / FX / Athlon
-- Only integrated graphics (Intel HD/UHD, AMD Vega)
-- Low-spec works on old laptops too: it keeps the current power plan when a battery is detected
+| | Minimum (at least) | Typical to top-end |
+|---|---|---|
+| **CPU** | 6 cores: Intel Core i5-8400 / AMD Ryzen 5 2600 | i5-12400F, i5-13600K, i7-14700K, Core Ultra 5 245K / 7 265K, Ryzen 5 5600X / 7600, Ryzen 7 5800X3D / 7800X3D / 9800X3D, Ryzen 9 |
+| **RAM** | 16 GB, dual-channel (2 sticks) | 32 GB DDR4-3200 or DDR5-6000, or more |
+| **GPU** | Dedicated card: NVIDIA GTX 1060 6 GB / GTX 1660, AMD RX 5600 XT | RTX 3060 Ti / 3070 / 4060 Ti / 4070 / 5070 and up, RX 6700 XT / 7800 XT / 9070 and up, Intel Arc B580 |
+| **Storage** | Windows on an SSD (SATA is fine) | NVMe SSD |
+| **Windows** | Windows 11 (Windows 10 works but isn't tested) | Windows 11 24H2 or newer |
 
-**Not sure?**
-- Check your PC: press `Ctrl + Shift + Esc` to open Task Manager, go to **Performance**, and look at **CPU** (cores), **Memory** (GB) and **Disk** (type: SSD or HDD)
-- A desktop that fits neither list (for example 8 GB of RAM on an SSD) works fine with **Laptop**: it's the safest profile
-- Run the **Preview** first; you can always **Revert**
+#### Laptop (balanced)
+
+**Any laptop**, whatever its specs:
+
+| Type | Examples |
+|---|---|
+| Thin and light / office | Intel Core i5-1235U / Core Ultra 5 125U, AMD Ryzen 5 5625U / 7 7730U, integrated graphics |
+| Gaming laptop | Core i7-13650HX / Ryzen 7 7840HS with RTX 4050 / 4060 / 4070 / 5070 Laptop GPU |
+| Older laptop on an SSD with 16 GB RAM | Core i5-8250U / Ryzen 5 3500U |
+
+Laptops run on battery and have tight cooling, so they need Windows' power and heat management left alone. That's why even a strong gaming laptop should use **Laptop**, not Gaming.
+
+#### Low-spec (old or weak PC)
+
+A desktop or laptop with **any one** of these:
+
+| | Low-spec if... | Examples |
+|---|---|---|
+| **RAM** | 8 GB or less | 4 GB or 8 GB, especially a single stick |
+| **Storage** | Windows on a hard drive (HDD) | Any 5400/7200 rpm drive, eMMC |
+| **CPU** | 4 cores or fewer, or older than ~2017 | Core i3-7100, i5-4460 / 6500, Pentium G4560, Celeron N4020, AMD FX-6300, Athlon 3000G, Ryzen 3 1200 |
+| **GPU** | Integrated graphics only | Intel HD 4600 / UHD 620, AMD Radeon Vega 3 / 8 |
+
+On a laptop it still keeps your power plan, so it's safe for old laptops too.
+
+#### In between?
+
+- Example: 4-core i5-7500 desktop with 16 GB RAM, an SSD and a GTX 1050. That's too weak for Gaming but not low-spec, so use **Laptop**. It's the safest profile and makes no power or hardware changes.
+- Check your specs: press `Ctrl + Shift + Esc` to open Task Manager, then go to **Performance**:
+  - **CPU** shows the model and number of cores
+  - **Memory** shows the amount of RAM and how many slots are used
+  - **Disk 0** shows SSD or HDD
+  - **GPU** shows your graphics card
+- Not sure? Run the **Preview** first. You can always **Revert**.
 
 ### What each profile does
 
