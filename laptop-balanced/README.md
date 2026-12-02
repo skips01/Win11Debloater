@@ -2,6 +2,12 @@
 
 For any laptop, including gaming laptops. Cleans up Windows and background activity, but leaves power, battery, heat and GPU settings exactly as they are.
 
+## Is this profile for you?
+
+- Any laptop, whatever its specs: battery-powered machines need Windows' power and heat management left alone
+- Also the safest choice for a desktop that fits neither Gaming nor Low-spec (for example 8 GB of RAM on an SSD)
+- Very old laptop (8 GB RAM or less, HDD)? [Low-spec](../low-spec) frees more resources and still keeps your power plan
+
 ## Files
 
 - `Optimize-Laptop.bat` - asks for admin rights, creates and verifies a restore point, backs up every value it changes, then applies the Laptop profile
