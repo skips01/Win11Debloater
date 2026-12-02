@@ -1,6 +1,16 @@
 # Low-spec
 
-For old or weak PCs (4-8 GB RAM, HDD, older CPU). Goal: free as much RAM, CPU time and disk activity as possible.
+For old or weak PCs. Goal: free as much RAM, CPU time and disk activity as possible.
+
+## Is this profile for you?
+
+Use it if your PC has any of these:
+- 8 GB of RAM or less
+- Windows on a hard drive (HDD) instead of an SSD
+- CPU with 4 cores or fewer (Intel Core i3 / Pentium / Celeron, Intel 7th gen or older, AMD Ryzen 1000 / FX / Athlon)
+- Only integrated graphics (Intel HD/UHD, AMD Vega)
+
+Works on old laptops too: the power plan is left alone when a battery is detected.
 
 ## Files
 
