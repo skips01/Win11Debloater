@@ -14,7 +14,7 @@ Use the **Id** with `-Skip` to leave a change out, for example `Optimize-Gaming.
 
 | Id | What it does | Gaming | Laptop | Low-spec |
 |---|---|:-:|:-:|:-:|
-| `apps.bloatware` | Remove preinstalled bloatware apps (Xbox kept, except on LowSpec) *(one-way: reinstall from the Store)* | ✅ | ✅ | ✅ |
+| `apps.bloatware` | Remove preinstalled bloatware apps, incl. Copilot, Windows App and OEM promo apps (Xbox kept, except on LowSpec) *(one-way: reinstall from the Store)* | ✅ | ✅ | ✅ |
 
 ## Startup
 
@@ -50,7 +50,13 @@ Use the **Id** with `-Skip` to leave a change out, for example `Optimize-Gaming.
 | Id | What it does | Gaming | Laptop | Low-spec |
 |---|---|:-:|:-:|:-:|
 | `ai.recall` | Turn off Recall snapshots (only exists on Copilot+ PCs) | ✅ | ✅ | ✅ |
-| `ai.copilot` | Turn off the built-in Windows Copilot sidebar | ✅ | ✅ | ✅ |
+| `ai.copilot` | Legacy Copilot sidebar policy (older Windows 11 builds; on 24H2+ the Copilot app removal in `apps.bloatware` does the work) | ✅ | ✅ | ✅ |
+| `ai.click-to-do` | Turn off Click to Do (screen-reading AI actions, Copilot+ PCs only) | ✅ | ✅ | ✅ |
+| `ai.fabric-service` | Windows AI service (WSAIFabricSvc) only starts when needed instead of at every boot | ✅ | ✅ | ✅ |
+| `ai.notepad` | Turn off AI in Notepad (Rewrite, Summarize) | ✅ | ✅ | ✅ |
+| `ai.paint` | Turn off AI in Paint (Cocreator, Image Creator, Generative fill/erase, background removal) | ✅ | ✅ | ✅ |
+| `ai.edge` | Turn off Copilot and AI features in Edge (sidebar, page reading, Compose, on-device AI model). Edge itself is untouched | ✅ | ✅ | ✅ |
+| `ai.chrome` | Turn off Gemini and AI features in Chrome, and stop the ~4 GB on-device AI model download (no effect if Chrome is not installed) | ✅ | ✅ | ✅ |
 
 ## Telemetry tasks
 
@@ -171,8 +177,10 @@ Use the **Id** with `-Skip` to leave a change out, for example `Optimize-Gaming.
 
 ## Apps removed by `apps.bloatware`
 
-3D Builder, 3D Viewer, Print 3D, Mixed Reality Portal, Bing News / Weather / Finance / Sports / Search, Microsoft News, Get Help, Tips, Messaging, Mobile Plans, People, Skype, Wallet, Maps, Office Hub, Solitaire Collection, Feedback Hub, Alarms, Sound Recorder, Phone Link, Groove Music, Movies & TV, Sticky Notes, To Do, Power Automate, Cortana, Dev Home, Copilot app, Microsoft Family, Teams (personal), Clipchamp, Disney+, Candy Crush, LinkedIn, Facebook, TikTok.
+3D Builder, 3D Viewer, Print 3D, Mixed Reality Portal, Bing News / Weather / Finance / Sports / Search, Microsoft News, Get Help, Tips, Messaging, Mobile Plans, People, Skype, Wallet, Maps, Office Hub, Solitaire Collection, Feedback Hub, Alarms, Sound Recorder, Phone Link, Groove Music, Movies & TV, Sticky Notes, To Do, Power Automate, Cortana, Dev Home, Copilot app, Microsoft Family, Teams (personal), Windows App (Windows 365), Clipchamp, Disney+, Candy Crush, LinkedIn, Facebook, TikTok.
+
+**OEM extras (only if present):** HP JumpStarts, HP Welcome, HP Registration, HP Connected Music, HP Connected Photo (Snapfish), HP AI Experience Center, Acer Registration, Dell Mobile Connect, Samsung Welcome, Bixby.
 
 **Low-spec only:** also the Xbox app and Xbox overlay / identity components.
 
-**Never removed:** Microsoft Store, Edge, Xbox app on Gaming/Laptop, Teams for work (`MSTeams`), Calculator, Photos, Notepad, Paint, Snipping Tool, Terminal, Camera.
+**Never removed:** Microsoft Store, Edge, Xbox app on Gaming/Laptop, Teams for work (`MSTeams`), Calculator, Photos, Notepad, Paint, Snipping Tool, Terminal, Camera. OEM apps that control hardware (HP Power Manager, OMEN Command Center, Lenovo Vantage, Dell SupportAssist, MyASUS and similar).
