@@ -40,7 +40,7 @@ Describe 'Tweak catalog' {
         $dupes | Should -BeNullOrEmpty
     }
 
-    It 'uses "group.name" ids so -Skip <group> works' {
+    It 'uses "group.name" ids so a whole group can be skipped' {
         $bad = @($Catalog | Where-Object { $_.Id -notmatch '^[a-z]+\.[a-z0-9-]+$' } | ForEach-Object Id)
         $bad | Should -BeNullOrEmpty
     }
