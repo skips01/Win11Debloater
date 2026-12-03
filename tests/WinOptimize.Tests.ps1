@@ -101,6 +101,27 @@ Describe 'Tweak catalog' {
     }
 }
 
+Describe 'Settings locked by Windows' {
+    It 'recognises access denied as a locked setting' {
+        $ex = New-Object System.UnauthorizedAccessException 'Attempted to perform an unauthorized operation.'
+        $rec = New-Object System.Management.Automation.ErrorRecord $ex, 'test', 'PermissionDenied', $null
+        Test-ProtectedError $rec | Should -BeTrue
+    }
+
+    It 'recognises access denied wrapped in another error' {
+        $inner = New-Object System.UnauthorizedAccessException 'denied'
+        $ex = New-Object System.Management.Automation.RuntimeException 'outer', $inner
+        $rec = New-Object System.Management.Automation.ErrorRecord $ex, 'test', 'PermissionDenied', $null
+        Test-ProtectedError $rec | Should -BeTrue
+    }
+
+    It 'does not hide other errors' {
+        $ex = New-Object System.InvalidOperationException 'something else'
+        $rec = New-Object System.Management.Automation.ErrorRecord $ex, 'test', 'InvalidOperation', $null
+        Test-ProtectedError $rec | Should -BeFalse
+    }
+}
+
 Describe 'Backup and revert round trip' -Skip:(-not $OnWindows) {
     BeforeEach {
         Remove-Item -LiteralPath $TestKey -Recurse -Force -ErrorAction SilentlyContinue

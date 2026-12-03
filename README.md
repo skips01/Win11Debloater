@@ -264,6 +264,7 @@ Invoke-Pester -Path tests
 |---|---|
 | "Windows protected your PC" | Click **More info > Run anyway**. It shows up for any downloaded `.bat`. |
 | Window closes immediately | Keep the whole folder together and extract the ZIP first (don't run it from inside the ZIP). |
+| "Windows protects this setting on this PC" | Some newer Windows builds lock a few policy keys (for example Widgets) so that even administrators can't change them. The toolkit leaves that setting alone and carries on; nothing is broken. |
 | "Could not create a restore point" | Open *Create a restore point* from Start, select `C:` > **Configure** > **Turn on system protection**, then run again. |
 | Something feels off after a run | Run the matching Revert, restart. Still off? Use System Restore. |
 | Want to see what happened | Open the latest log in `C:\ProgramData\WinDebloatToolkit\logs\`. |
@@ -279,6 +280,7 @@ Invoke-Pester -Path tests
 - Added: Pester tests and a GitHub workflow that runs them on Windows PowerShell 5.1 and PowerShell 7.
 - Added: SHA-256 hash of the release zip in the release notes, and how to check it.
 - Every new change is backed up and reverted like the rest.
+- Changed: a setting that Windows itself locks (access denied even for administrators, seen with Widgets on newer builds) is now reported as "locked by Windows, left unchanged" instead of as a failed change.
 
 **v2.0**
 - Rewritten: one PowerShell engine with a single tweak catalog; the `.bat` files are now thin launchers that ask for admin rights by themselves.

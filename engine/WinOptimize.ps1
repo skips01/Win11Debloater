@@ -167,6 +167,19 @@ function Remove-RegValue($Path, $Name) {
     }
 }
 
+# Some newer Windows builds lock certain policy keys (for example the Widgets
+# policy under ...\Policies\Microsoft\Dsh) so that even an administrator gets
+# "access denied". That is not a failure of this toolkit: the setting is
+# simply left as Windows has it.
+function Test-ProtectedError($ErrorRecord) {
+    $e = $ErrorRecord.Exception
+    while ($null -ne $e) {
+        if ($e -is [System.UnauthorizedAccessException] -or $e -is [System.Security.SecurityException]) { return $true }
+        $e = $e.InnerException
+    }
+    return $false
+}
+
 function Restore-RegState($Path, $Name, $State) {
     if ($State.Exists) { Set-RegValue $Path $Name $State.Value $State.Kind }
     else { Remove-RegValue $Path $Name }
@@ -758,7 +771,8 @@ if (-not $DryRun -and -not $SkipRestorePoint) {
 }
 
 $backup = Read-Backup
-$ok = 0; $failed = 0; $i = 0; $n = $tweaks.Count
+$ok = 0; $failed = 0; $protected = 0; $i = 0; $n = $tweaks.Count
+$protectedMsg = 'Windows protects this setting on this PC (access denied even for administrators) - left unchanged, nothing to undo.'
 
 if ($Action -eq 'Apply') {
     foreach ($t in $tweaks) {
@@ -779,8 +793,15 @@ if ($Action -eq 'Apply') {
             Invoke-ApplyTweak $t
             $ok++
         } catch {
-            $failed++
-            Write-Fail $_.Exception.Message
+            if ($t.Type -eq 'Reg' -and (Test-ProtectedError $_)) {
+                $protected++
+                Write-Warn2 $protectedMsg
+                # Nothing was written, so there is nothing for Revert to restore.
+                if ($backup.ContainsKey($t.Id)) { $backup.Remove($t.Id); Save-Backup $backup }
+            } else {
+                $failed++
+                Write-Fail $_.Exception.Message
+            }
         }
     }
 } else {
@@ -798,8 +819,14 @@ if ($Action -eq 'Apply') {
             if ($backup.ContainsKey($t.Id)) { $backup.Remove($t.Id); Save-Backup $backup }
             $ok++
         } catch {
-            $failed++
-            Write-Fail $_.Exception.Message
+            if ($t.Type -eq 'Reg' -and (Test-ProtectedError $_)) {
+                $protected++
+                Write-Warn2 $protectedMsg
+                if ($backup.ContainsKey($t.Id)) { $backup.Remove($t.Id); Save-Backup $backup }
+            } else {
+                $failed++
+                Write-Fail $_.Exception.Message
+            }
         }
     }
     if (-not $DryRun) {
@@ -815,6 +842,7 @@ if ($DryRun) {
     Write-Info "Dry run: $n change(s) listed, nothing was changed."
 } else {
     Write-Ok "$ok change(s) done."
+    if ($protected -gt 0) { Write-Info "$protected setting(s) are locked by Windows on this PC and were left as they are." }
     if ($failed -gt 0) { Write-Warn2 "$failed change(s) failed - see the messages above or the log file." }
     Write-Info "Backup of your original settings: $BackupFile"
     Write-Info "Log: $logFile"
