@@ -3,8 +3,9 @@
 Windows debloat and optimization scripts for **gaming PCs, laptops and low-spec PCs**, with a restore point before every run and a one-click **Revert** that puts back your exact original settings.
 
 - **3 profiles**: Gaming (high-end desktop), Laptop (balanced), Low-spec
-- **75 changes**: bloatware, telemetry, ads, background apps, startup items, services, scheduled tasks, gaming and input latency, power, visual effects
+- **81 changes**: bloatware, telemetry, ads, AI features, background apps, startup items, services, scheduled tasks, gaming and input latency, power, visual effects
 - **Safe by design**: restore point first, a backup of every value it changes, a preview mode, and nothing that touches Windows Update, Defender, drivers or the firewall
+- **Not a customizer**: no taskbar, Start menu, Explorer or theme tweaks. Only performance and debloat
 - **One click**: double-click a `.bat` file, accept the admin prompt, done
 - **Step-by-step guide in 25 languages** (see below)
 
@@ -16,7 +17,7 @@ Windows debloat and optimization scripts for **gaming PCs, laptops and low-spec 
 
 ## Quick start
 
-1. **Download**: click the green **Code** button > **Download ZIP**, then extract it anywhere (for example to your Desktop).
+1. **Download**: get the zip from [Releases](../../releases/latest) (or click the green **Code** button > **Download ZIP**), then extract it anywhere (for example to your Desktop). Optional: [verify the download](#verify-your-download).
 2. **Open the folder** and double-click **`START-HERE.bat`**. Accept the admin prompt.
    If Windows shows "Windows protected your PC", click **More info > Run anyway**.
 3. **Preview first** (options 4 to 6) to see exactly what will change. Nothing is changed in preview mode.
@@ -94,7 +95,10 @@ On a laptop it still keeps your power plan, so it's safe for old laptops too.
 | Remove Xbox app and overlay | — | — | ✅ |
 | Telemetry off (service, policy, 7 scheduled tasks) | ✅ | ✅ | ✅ |
 | Ads, tips, suggestions, Bing in Start search, Widgets off | ✅ | ✅ | ✅ |
-| Activity history, advertising ID, Recall, Copilot sidebar off | ✅ | ✅ | ✅ |
+| Activity history, advertising ID off | ✅ | ✅ | ✅ |
+| AI off: Recall, Click to Do, Copilot app, AI in Notepad, Paint, Edge and Chrome | ✅ | ✅ | ✅ |
+| Windows AI service (WSAIFabricSvc) starts only when needed | ✅ | ✅ | ✅ |
+| Chrome's ~4 GB on-device AI model is not downloaded | ✅ | ✅ | ✅ |
 | OneDrive and Edge stop auto-starting / running in background | ✅ | ✅ | ✅ |
 | Background Store apps off | ✅ | ✅ | ✅ |
 | Game Bar background recording off | ✅ | ✅ | ✅ |
@@ -132,6 +136,8 @@ windows-debloat-toolkit/
 │   └── Create-RestorePoint.bat    Make a restore point by itself
 ├── engine/
 │   └── WinOptimize.ps1            The actual logic (all profiles, one tweak catalog)
+├── tests/
+│   └── WinOptimize.Tests.ps1      Pester tests for the catalog and backup/revert
 └── docs/
     ├── TWEAKS.md                  Every change, per profile
     └── guides/                    Step-by-step guide in 25 languages
@@ -207,19 +213,40 @@ powershell -ExecutionPolicy Bypass -File .\engine\WinOptimize.ps1 -Preset Laptop
 
 ---
 
+## Verify your download
+
+Every release lists the SHA-256 hash of its zip in the release notes. To check that your copy is the real, unmodified file, open PowerShell in the folder you downloaded it to and run:
+
+```powershell
+Get-FileHash .\windows-debloat-toolkit-v2.1.0.zip -Algorithm SHA256
+```
+
+The `Hash` it prints must match the one in the release notes exactly. If it doesn't, delete the file and download it again from this repository's Releases page.
+
+## Tests
+
+The tweak catalog and the backup/revert logic are covered by [Pester](https://pester.dev) tests in [`tests/`](tests), which run on Windows on every push. They check that every change has a unique id, a revert path and a row in [docs/TWEAKS.md](docs/TWEAKS.md), and they do a real apply, backup and revert round trip on a throwaway registry key. To run them yourself:
+
+```powershell
+Install-Module Pester -MinimumVersion 5.5.0 -Scope CurrentUser
+Invoke-Pester -Path tests
+```
+
 ## What this toolkit deliberately does NOT touch
 
 - **Windows Update** (only the peer-to-peer upload part of Delivery Optimization is turned off; updates download normally)
 - **Microsoft Defender**, SmartScreen, the firewall, UAC
 - **Drivers**, network adapters' power settings, BIOS
 - **Microsoft Store**, Edge itself, the Xbox app (except on Low-spec), Teams for work
+- **OEM apps that control hardware** (HP Power Manager, OMEN Command Center, Lenovo Vantage, Dell SupportAssist, MyASUS...). Only OEM welcome, registration and promo apps are removed
+- **UI customization**: taskbar, Start menu, File Explorer, context menu, themes
 - **Printing**, Bluetooth, location, Windows Hello
 - **Pagefile**, core parking hacks, timer resolution hacks and other "registry magic" that has no measurable benefit on modern Windows
 
 ## Warnings, read before running
 
 - **Run it on your own PC.** Don't run it on a work or school PC managed by an IT department.
-- **"Managed by your organization".** Some changes are written as policies (Edge, Widgets, telemetry). Windows and Edge then show a note like *"Some settings are managed by your organization"*. This is normal; Revert removes the note.
+- **"Managed by your organization".** Some changes are written as policies (Edge, Chrome, Widgets, telemetry, AI). Windows and Edge then show a note like *"Some settings are managed by your organization"*. This is normal; Revert removes the note.
 - **Low-spec removes the Xbox components.** Game Bar and Xbox sign-in inside some Game Pass / Microsoft Store games (Forza, Sea of Thieves...) stop working. If you play those, use the Laptop profile, or run Low-spec with `-Skip apps.bloatware`.
 - **Mouse acceleration (Gaming).** Turning off "Enhance pointer precision" is great for aiming but feels slower on the desktop at first. Skip it with `-Skip input`.
 - **Nagle's algorithm (Gaming).** Only applied to physical Ethernet/Wi-Fi adapters, never to Docker, WSL, Hyper-V or VPN adapters. The effect is small (most games already use UDP). Skip it with `-Skip network.nagle`.
@@ -237,6 +264,7 @@ powershell -ExecutionPolicy Bypass -File .\engine\WinOptimize.ps1 -Preset Laptop
 |---|---|
 | "Windows protected your PC" | Click **More info > Run anyway**. It shows up for any downloaded `.bat`. |
 | Window closes immediately | Keep the whole folder together and extract the ZIP first (don't run it from inside the ZIP). |
+| "Windows protects this setting on this PC" | Some newer Windows builds lock a few policy keys (for example Widgets) so that even administrators can't change them. The toolkit leaves that setting alone and carries on; nothing is broken. |
 | "Could not create a restore point" | Open *Create a restore point* from Start, select `C:` > **Configure** > **Turn on system protection**, then run again. |
 | Something feels off after a run | Run the matching Revert, restart. Still off? Use System Restore. |
 | Want to see what happened | Open the latest log in `C:\ProgramData\WinDebloatToolkit\logs\`. |
@@ -244,6 +272,15 @@ powershell -ExecutionPolicy Bypass -File .\engine\WinOptimize.ps1 -Preset Laptop
 ---
 
 ## Changelog
+
+**v2.1**
+- Added: more AI features off in every profile: Click to Do, AI in Notepad and Paint, Copilot and AI in Edge, Gemini and AI in Chrome (including the ~4 GB on-device model download). The Windows AI service (WSAIFabricSvc) now starts only when needed.
+- Added: Windows App (Windows 365) and OEM welcome/registration/promo apps (HP, Acer, Dell, Samsung) to the bloatware list. OEM apps that control hardware are kept.
+- Changed: `ai.copilot` is now labelled as the legacy Copilot sidebar policy. On Windows 11 24H2 and later, Copilot is a Store app and removing it in `apps.bloatware` is what turns it off.
+- Added: Pester tests and a GitHub workflow that runs them on Windows PowerShell 5.1 and PowerShell 7.
+- Added: SHA-256 hash of the release zip in the release notes, and how to check it.
+- Every new change is backed up and reverted like the rest.
+- Changed: a setting that Windows itself locks (access denied even for administrators, seen with Widgets on newer builds) is now reported as "locked by Windows, left unchanged" instead of as a failed change.
 
 **v2.0**
 - Rewritten: one PowerShell engine with a single tweak catalog; the `.bat` files are now thin launchers that ask for admin rights by themselves.

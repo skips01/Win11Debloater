@@ -6,7 +6,7 @@
 
 ## What's inside
 
-- **Tweak catalog**: all 75 changes in one list, each tagged with the profiles that use it (Gaming, Laptop, LowSpec) and its Windows default
+- **Tweak catalog**: all 81 changes in one list, each tagged with the profiles that use it (Gaming, Laptop, LowSpec) and its Windows default
 - **Restore point**: creates one before every run and checks it really exists; asks before continuing if it doesn't
 - **Backup**: saves each original value to `C:\ProgramData\WinDebloatToolkit\backup.json` before the first change, and never overwrites it on later runs
 - **Revert**: puts back the exact values from the backup (registry values, service start types, scheduled tasks, power plan, hibernation)
@@ -28,3 +28,4 @@ powershell -ExecutionPolicy Bypass -File .\WinOptimize.ps1 -Preset LowSpec -Acti
 - `-DryRun`: show what would change
 - `-Skip <ids>`: leave out changes or whole groups, e.g. `-Skip input,network.nagle`
 - `-Force`: don't ask questions
+- `-LoadOnly`: used by the tests in [`tests/`](../tests); loads the catalog and stops without touching the PC

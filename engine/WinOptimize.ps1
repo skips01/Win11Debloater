@@ -27,6 +27,10 @@
 .PARAMETER Force
     Do not ask any questions (continue even if the restore point fails).
 
+.PARAMETER LoadOnly
+    For the automated tests only: load the tweak catalog and helper
+    functions, then stop. Nothing is read from or written to the PC.
+
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File WinOptimize.ps1 -Preset Gaming -DryRun
 #>
@@ -42,12 +46,13 @@ param(
     [switch]$DryRun,
     [string[]]$Skip = @(),
     [switch]$SkipRestorePoint,
-    [switch]$Force
+    [switch]$Force,
+    [switch]$LoadOnly
 )
 
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
-$ToolkitVersion = '2.0.0'
+$ToolkitVersion = '2.1.0'
 
 # ---------------------------------------------------------------------------
 # Paths and state
@@ -100,6 +105,16 @@ function New-RegTweak {
         Description = $Description; Path = $Path; Name = $Name; Value = $Value
         Kind = $Kind; Default = $Default }
 }
+# Several registry values that belong together (for example all of Chrome's
+# AI policies). Each value's previous state is backed up and restored on its own.
+function New-RegSetTweak {
+    param($Id, $Presets, $Category, $Description, [object[]]$Values)
+    [pscustomobject]@{ Id = $Id; Type = 'RegSet'; Profiles = $Presets; Category = $Category
+        Description = $Description; Values = $Values }
+}
+function RegVal($Path, $Name, $Value, [string]$Kind = 'DWord') {
+    [pscustomobject]@{ Path = $Path; Name = $Name; Value = $Value; Kind = $Kind }
+}
 function New-SvcTweak {
     param($Id, $Presets, $Category, $Description, $Name, $StartType, $Default)
     [pscustomobject]@{ Id = $Id; Type = 'Service'; Profiles = $Presets; Category = $Category
@@ -150,6 +165,19 @@ function Remove-RegValue($Path, $Name) {
     if (Test-Path -LiteralPath $Path) {
         Remove-ItemProperty -LiteralPath $Path -Name $Name -ErrorAction SilentlyContinue
     }
+}
+
+# Some newer Windows builds lock certain policy keys (for example the Widgets
+# policy under ...\Policies\Microsoft\Dsh) so that even an administrator gets
+# "access denied". That is not a failure of this toolkit: the setting is
+# simply left as Windows has it.
+function Test-ProtectedError($ErrorRecord) {
+    $e = $ErrorRecord.Exception
+    while ($null -ne $e) {
+        if ($e -is [System.UnauthorizedAccessException] -or $e -is [System.Security.SecurityException]) { return $true }
+        $e = $e.InnerException
+    }
+    return $false
 }
 
 function Restore-RegState($Path, $Name, $State) {
@@ -224,12 +252,24 @@ $BloatCommon = @(
     'Microsoft.Windows.DevHome',          # Dev Home (retired by Microsoft)
     'Microsoft.Copilot',                  # Copilot app (reinstall from Store if you use it)
     'MicrosoftCorporationII.MicrosoftFamily',
+    'MicrosoftCorporationII.Windows365', # Windows App (Windows 365 / Cloud PC client)
     'MicrosoftTeams',                     # Teams (personal). Work Teams = MSTeams, NOT removed
     'Clipchamp.Clipchamp',
     'Disney.37853FC22B2CE',               # Disney+
     'king.com.CandyCrushSaga', 'king.com.CandyCrushSodaSaga',
     '7EE7776C.LinkedInForWindows',
     'Facebook.Facebook', 'BytedancePte.Ltd.TikTok'
+)
+# OEM extras: welcome screens, registration nags and promo apps only. Apps that
+# control hardware (HP Power Manager, OMEN Command Center, Lenovo Vantage,
+# Dell SupportAssist, MyASUS...) are deliberately NOT on this list.
+$BloatOem = @(
+    'AD2F1837.HPJumpStarts', 'AD2F1837.HPWelcome', 'AD2F1837.HPRegistration',
+    'AD2F1837.HPConnectedMusic', 'AD2F1837.HPConnectedPhotopoweredbySnapfish',
+    'AD2F1837.HPAIExperienceCenter',
+    'AcerIncorporated.AcerRegistration',
+    'DellInc.DellMobileConnect',          # discontinued by Dell
+    'SAMSUNGELECTRONICSCO.LTD.SamsungWelcome', 'SAMSUNGELECTRONICSCO.LTD.Bixby'
 )
 # Low-spec also drops the Xbox overlay components (frees RAM; breaks Game Bar
 # and Xbox sign-in inside some games - see README).
@@ -239,8 +279,8 @@ $BloatXbox = @(
 )
 
 function Get-BloatList {
-    if ($Preset -eq 'LowSpec') { return $BloatCommon + $BloatXbox }
-    return $BloatCommon
+    if ($Preset -eq 'LowSpec') { return $BloatCommon + $BloatOem + $BloatXbox }
+    return $BloatCommon + $BloatOem
 }
 
 # ---------------------------------------------------------------------------
@@ -250,6 +290,9 @@ $CDM  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'
 $ADV  = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
 $MMSP = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile'
 $GAMES = "$MMSP\Tasks\Games"
+$EDGE   = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge'
+$CHROME = 'HKLM:\SOFTWARE\Policies\Google\Chrome'
+$PAINT  = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint'
 
 $Catalog = @(
     # ---- Safety -----------------------------------------------------------
@@ -257,7 +300,7 @@ $Catalog = @(
         'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore' 'SystemRestorePointCreationFrequency' 0)
 
     # ---- Bloatware --------------------------------------------------------
-    (New-CustomTweak 'apps.bloatware' $All 'Apps' 'Remove preinstalled bloatware apps (Xbox kept, except on LowSpec)' `
+    (New-CustomTweak 'apps.bloatware' $All 'Apps' 'Remove preinstalled bloatware apps, incl. Copilot, Windows App and OEM promo apps (Xbox kept, except on LowSpec)' `
         -Capture {
             $names = Get-BloatList
             $found = @()
@@ -323,8 +366,47 @@ $Catalog = @(
         'HKLM:\SOFTWARE\Policies\Microsoft\Windows\System' 'UploadUserActivities' 0)
     (New-RegTweak 'ai.recall' $All 'AI features' 'Turn off Recall snapshots (only exists on Copilot+ PCs)' `
         'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsAI' 'DisableAIDataAnalysis' 1)
-    (New-RegTweak 'ai.copilot' $All 'AI features' 'Turn off the built-in Windows Copilot sidebar' `
+    (New-RegTweak 'ai.copilot' $All 'AI features' 'Legacy Copilot sidebar policy (older Windows 11 builds; on 24H2+ the Copilot app removal in apps.bloatware does the work)' `
         'HKCU:\Software\Policies\Microsoft\Windows\WindowsCopilot' 'TurnOffWindowsCopilot' 1)
+    (New-RegSetTweak 'ai.click-to-do' $All 'AI features' 'Turn off Click to Do (screen-reading AI actions, Copilot+ PCs only)' @(
+        (RegVal 'HKCU:\Software\Policies\Microsoft\Windows\WindowsAI' 'DisableClickToDo' 1)
+        (RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsAI' 'DisableClickToDo' 1)))
+    (New-SvcTweak 'ai.fabric-service' $All 'AI features' 'Windows AI service (WSAIFabricSvc) only starts when needed instead of at every boot' 'WSAIFabricSvc' 'Manual' 'Automatic')
+    (New-RegTweak 'ai.notepad' $All 'AI features' 'Turn off AI in Notepad (Rewrite, Summarize)' `
+        'HKLM:\SOFTWARE\Policies\WindowsNotepad' 'DisableAIFeatures' 1)
+    (New-RegSetTweak 'ai.paint' $All 'AI features' 'Turn off AI in Paint (Cocreator, Image Creator, Generative fill/erase, background removal)' @(
+        (RegVal $PAINT 'DisableCocreator' 1)
+        (RegVal $PAINT 'DisableImageCreator' 1)
+        (RegVal $PAINT 'DisableGenerativeFill' 1)
+        (RegVal $PAINT 'DisableGenerativeErase' 1)
+        (RegVal $PAINT 'DisableRemoveBackground' 1)))
+    (New-RegSetTweak 'ai.edge' $All 'AI features' 'Turn off Copilot and AI features in Edge (sidebar, page reading, Compose, on-device AI model). Edge itself is untouched' @(
+        (RegVal $EDGE 'HubsSidebarEnabled' 0)
+        (RegVal $EDGE 'CopilotCDPPageContext' 0)
+        (RegVal $EDGE 'CopilotPageContext' 0)
+        (RegVal $EDGE 'EdgeEntraCopilotPageContext' 0)
+        (RegVal $EDGE 'Microsoft365CopilotChatIconEnabled' 0)
+        (RegVal $EDGE 'EdgeHistoryAISearchEnabled' 0)
+        (RegVal $EDGE 'ComposeInlineEnabled' 0)
+        (RegVal $EDGE 'NewTabPageBingChatEnabled' 0)
+        (RegVal $EDGE 'GenAILocalFoundationalModelSettings' 1)))
+    (New-RegSetTweak 'ai.chrome' $All 'AI features' 'Turn off Gemini and AI features in Chrome, and stop the ~4 GB on-device AI model download (no effect if Chrome is not installed)' @(
+        (RegVal $CHROME 'GenAILocalFoundationalModelSettings' 1)
+        (RegVal $CHROME 'GeminiSettings' 1)
+        (RegVal $CHROME 'GeminiSparkSettings' 1)
+        (RegVal $CHROME 'AIModeSettings' 1)
+        (RegVal $CHROME 'ThirdPartyAiChatSettings' 1)
+        (RegVal $CHROME 'SearchContentSharingSettings' 1)
+        (RegVal $CHROME 'SmartTabSharingSettings' 1)
+        (RegVal $CHROME 'ChromeSuggestionsSettings' 1)
+        (RegVal $CHROME 'HelpMeWriteSettings' 2)
+        (RegVal $CHROME 'HistorySearchSettings' 2)
+        (RegVal $CHROME 'TabCompareSettings' 2)
+        (RegVal $CHROME 'AutofillPredictionSettings' 2)
+        (RegVal $CHROME 'FindAndFillWithGeminiSettings' 2)
+        (RegVal $CHROME 'CreateThemesSettings' 2)
+        (RegVal $CHROME 'DevToolsGenAiSettings' 2)
+        (RegVal $CHROME 'VoiceTypingSettings' 2)))
 
     # ---- Telemetry scheduled tasks ---------------------------------------
     (New-TaskTweak 'task.compat-appraiser' $All 'Disable "Microsoft Compatibility Appraiser" task (CPU spikes after boot)' '\Microsoft\Windows\Application Experience\Microsoft Compatibility Appraiser')
@@ -522,6 +604,11 @@ function Save-Backup($h) {
 function Get-TweakState($t) {
     switch ($t.Type) {
         'Reg'     { return Get-RegState $t.Path $t.Name }
+        'RegSet'  {
+            $items = @()
+            foreach ($v in $t.Values) { $items += [pscustomobject]@{ Path = $v.Path; Name = $v.Name; State = (Get-RegState $v.Path $v.Name) } }
+            return [pscustomobject]@{ Values = $items }
+        }
         'Service' { return Get-SvcState $t.Name }
         'Task'    {
             $task = Get-TaskByPath $t.Task
@@ -535,6 +622,7 @@ function Get-TweakState($t) {
 function Invoke-ApplyTweak($t) {
     switch ($t.Type) {
         'Reg' { Set-RegValue $t.Path $t.Name $t.Value $t.Kind }
+        'RegSet' { foreach ($v in $t.Values) { Set-RegValue $v.Path $v.Name $v.Value $v.Kind } }
         'Service' {
             if (-not (Get-SvcState $t.Name).Exists) { Write-Info "Service $($t.Name) not present on this PC - skipped."; return }
             Set-SvcStart $t.Name $t.StartType
@@ -554,6 +642,18 @@ function Invoke-RevertTweak($t, $State) {
             if ($null -ne $State) { Restore-RegState $t.Path $t.Name $State }
             elseif ($null -eq $t.Default) { Remove-RegValue $t.Path $t.Name }
             else { Set-RegValue $t.Path $t.Name $t.Default $t.Kind }
+        }
+        'RegSet' {
+            # Every value in a set is a policy that does not exist by default,
+            # so with no backup the value is simply removed.
+            foreach ($v in $t.Values) {
+                $saved = $null
+                if ($null -ne $State) {
+                    $saved = @($State.Values) | Where-Object { $_.Path -eq $v.Path -and $_.Name -eq $v.Name } | Select-Object -First 1
+                }
+                if ($null -ne $saved) { Restore-RegState $v.Path $v.Name $saved.State }
+                else { Remove-RegValue $v.Path $v.Name }
+            }
         }
         'Service' {
             if (-not (Get-SvcState $t.Name).Exists) { return }
@@ -610,6 +710,8 @@ function New-SafetyRestorePoint($Description) {
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
+if ($LoadOnly) { return }
+
 $Skip = @($Skip | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 function Test-Skipped($Id) {
     foreach ($s in $Skip) { if ($Id -eq $s -or $Id.StartsWith("$s.")) { return $true } }
@@ -669,7 +771,8 @@ if (-not $DryRun -and -not $SkipRestorePoint) {
 }
 
 $backup = Read-Backup
-$ok = 0; $failed = 0; $i = 0; $n = $tweaks.Count
+$ok = 0; $failed = 0; $protected = 0; $i = 0; $n = $tweaks.Count
+$protectedMsg = 'Windows protects this setting on this PC (access denied even for administrators) - left unchanged, nothing to undo.'
 
 if ($Action -eq 'Apply') {
     foreach ($t in $tweaks) {
@@ -690,8 +793,15 @@ if ($Action -eq 'Apply') {
             Invoke-ApplyTweak $t
             $ok++
         } catch {
-            $failed++
-            Write-Fail $_.Exception.Message
+            if ($t.Type -eq 'Reg' -and (Test-ProtectedError $_)) {
+                $protected++
+                Write-Warn2 $protectedMsg
+                # Nothing was written, so there is nothing for Revert to restore.
+                if ($backup.ContainsKey($t.Id)) { $backup.Remove($t.Id); Save-Backup $backup }
+            } else {
+                $failed++
+                Write-Fail $_.Exception.Message
+            }
         }
     }
 } else {
@@ -709,8 +819,14 @@ if ($Action -eq 'Apply') {
             if ($backup.ContainsKey($t.Id)) { $backup.Remove($t.Id); Save-Backup $backup }
             $ok++
         } catch {
-            $failed++
-            Write-Fail $_.Exception.Message
+            if ($t.Type -eq 'Reg' -and (Test-ProtectedError $_)) {
+                $protected++
+                Write-Warn2 $protectedMsg
+                if ($backup.ContainsKey($t.Id)) { $backup.Remove($t.Id); Save-Backup $backup }
+            } else {
+                $failed++
+                Write-Fail $_.Exception.Message
+            }
         }
     }
     if (-not $DryRun) {
@@ -726,6 +842,7 @@ if ($DryRun) {
     Write-Info "Dry run: $n change(s) listed, nothing was changed."
 } else {
     Write-Ok "$ok change(s) done."
+    if ($protected -gt 0) { Write-Info "$protected setting(s) are locked by Windows on this PC and were left as they are." }
     if ($failed -gt 0) { Write-Warn2 "$failed change(s) failed - see the messages above or the log file." }
     Write-Info "Backup of your original settings: $BackupFile"
     Write-Info "Log: $logFile"
