@@ -1,17 +1,47 @@
 # Windows Debloat Toolkit
 
-Windows debloat and optimization scripts for **gaming PCs, laptops and low-spec PCs**, with a restore point before every run and a one-click **Revert** that puts back your exact original settings.
+Windows debloat and optimization scripts for **gaming PCs, laptops and low-spec PCs**, with a restore point before every run and a one-click **Revert** that puts back your exact original settings. Removed apps are the one exception: Revert lists them, and you reinstall the ones you want from the Microsoft Store.
 
 - **3 profiles**: Gaming (high-end desktop), Laptop (balanced), Low-spec
 - **81 changes**: bloatware, telemetry, ads, AI features, background apps, startup items, services, scheduled tasks, gaming and input latency, power, visual effects
 - **Safe by design**: restore point first, a backup of every value it changes, a preview mode, and nothing that touches Windows Update, Defender, drivers or the firewall
-- **Not a customizer**: no taskbar, Start menu, Explorer or theme tweaks. Only performance and debloat
+- **Not a customizer**: no taskbar, Start menu or theme tweaks, and the only File Explorer change is showing file extensions. Only performance and debloat
 - **One click**: double-click a `.bat` file, accept the admin prompt, done
 - **Step-by-step guide in 25 languages** (see below)
 
 **🌍 Guides:** [English](docs/guides/en.md) · [Română](docs/guides/ro.md) · [Español](docs/guides/es.md) · [Português](docs/guides/pt.md) · [Français](docs/guides/fr.md) · [Deutsch](docs/guides/de.md) · [Italiano](docs/guides/it.md) · [Nederlands](docs/guides/nl.md) · [Svenska](docs/guides/sv.md) · [Suomi](docs/guides/fi.md) · [Polski](docs/guides/pl.md) · [Čeština](docs/guides/cs.md) · [Magyar](docs/guides/hu.md) · [Русский](docs/guides/ru.md) · [Українська](docs/guides/uk.md) · [Türkçe](docs/guides/tr.md) · [العربية](docs/guides/ar.md) · [हिन्दी](docs/guides/hi.md) · [Bahasa Indonesia](docs/guides/id.md) · [Tagalog](docs/guides/tl.md) · [Tiếng Việt](docs/guides/vi.md) · [简体中文](docs/guides/zh-CN.md) · [繁體中文](docs/guides/zh-TW.md) · [日本語](docs/guides/ja.md) · [한국어](docs/guides/ko.md)
 
 > Made for Windows 11. Most changes also work on Windows 10, but it is not tested there.
+
+---
+
+## What it looks like
+
+Everything runs from one menu, `START-HERE.bat`:
+
+```text
+============================================================
+                WINDOWS DEBLOAT TOOLKIT
+============================================================
+
+  OPTIMIZE
+    1. Gaming    - desktop, at least: 6 cores (i5-8400 / R5 2600), 16 GB, SSD, GTX 1060
+    2. Laptop    - any laptop (keeps battery and heat settings)
+    3. Low-spec  - old or weak PC: 8 GB RAM or less, HDD, 4 cores or less
+
+  PREVIEW (shows the list of changes, changes nothing)
+    4. Preview Gaming      5. Preview Laptop      6. Preview Low-spec
+
+  UNDO
+    7. Revert Gaming       8. Revert Laptop       9. Revert Low-spec
+
+    R. Create a restore point only
+    Q. Quit
+
+Choose an option:
+```
+
+Options 4 to 6 list every change in a profile and change nothing, so you can read the whole list before you decide.
 
 ---
 
@@ -115,6 +145,19 @@ On a laptop it still keeps your power plan, so it's safe for old laptops too.
 | SysMain off, Search indexer on demand | — | — | ✅ |
 
 The full list, with the id of every single change, is in **[docs/TWEAKS.md](docs/TWEAKS.md)**.
+
+---
+
+## How is this different from Win11Debloat?
+
+[Raphire's Win11Debloat](https://github.com/Raphire/Win11Debloat) is the well-known tool in this area. It is far more widely used, and it also has a preview, a registry backup and a restore point option. The two overlap a lot on bloatware, telemetry, ads and AI features. The difference is the approach:
+
+| If you want... | Use |
+|---|---|
+| To pick changes one by one, or to customize the taskbar, Start menu, File Explorer or Windows Update | Win11Debloat |
+| One choice based on your hardware (gaming desktop, laptop or low-spec PC), including services, power and scheduling changes that fit it | This toolkit |
+
+The projects are not related. Pick one rather than running both: if you do run both, each tool's backup only knows the values it found when it ran.
 
 ---
 
